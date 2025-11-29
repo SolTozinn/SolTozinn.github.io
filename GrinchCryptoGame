@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Summiting 69K SOL: The Grinch's Ascent</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #00ff00;
+            font-family: 'Press Start 2P', cursive;
+            overflow: hidden;
+            display: flex;
+            justify_content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16/9;
+            background: #111;
+            border: 4px solid #333;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* UI Overlays */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #ff0044;
+            text-shadow: 2px 2px #00ff00;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        p {
+            font-size: 12px;
+            color: #ddd;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            max-width: 80%;
+        }
+
+        .btn {
+            background: #00ff00;
+            color: #000;
+            border: 4px solid #fff;
+            padding: 15px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            animation: pulse 1s infinite;
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: #00ff00;
+            border-color: #00ff00;
+        }
+
+        /* CRT Effect */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.4) 100%);
+            pointer-events: none;
+            z-index: 21;
+        }
+
+        /* Stats HUD */
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .stat-box {
+            color: #fff;
+            font-size: 12px;
+        }
+        
+        .sol-text { color: #cf0; }
+        .red-text { color: #f04; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Responsive Text */
+        @media (max-width: 600px) {
+            h1 { font-size: 16px; }
+            p { font-size: 10px; }
+            .btn { font-size: 10px; padding: 10px; }
+        }
+
+        /* Background Images from Generation */
+        #bg-start {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('http://googleusercontent.com/image_generation_content/2');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        #bg-gameover {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('http://googleusercontent.com/image_generation_content/0');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <div id="hud" class="hidden">
+        <div class="stat-box">SOL BAGS: <span id="score" class="sol-text">0</span></div>
+        <div class="stat-box">PRICE: $<span id="price">0</span></div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay">
+        <div id="bg-start"></div>
+        <h1>SUMMITING 69K SOL</h1>
+        <p>The Whos are paper-handing!<br>Collect SOL, Dodge the FUD,<br>Don't crash the sleigh.</p>
+        <p style="color: #ff0044; font-size: 10px;">PRESS SPACE OR TAP TO JUMP</p>
+        <button class="btn" onclick="startGame()">MINT NEW RUN</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over-screen" class="overlay hidden">
+        <div id="bg-gameover"></div>
+        <h1 class="red-text">REKT!</h1>
+        <p>You sold the bottom.</p>
+        <p>BAGS SECURED: <span id="final-score" class="sol-text">0</span></p>
+        <button class="btn" onclick="resetGame()">BUY THE DIP (RESTART)</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Game State
+    let isPlaying = false;
+    let frame = 0;
+    let speed = 4;
+    let score = 0;
+    let marketPrice = 20; // Starts at $20 SOL
+    let gravity = 0.6;
+    let particles = [];
+    let obstacles = [];
+    let coins = [];
+    let floatTexts = [];
+    
+    // Dimensions (Internal Resolution)
+    const GAME_WIDTH = 640;
+    const GAME_HEIGHT = 360;
+    
+    // Scale canvas
+    function resize() {
+        // Maintain aspect ratio in CSS, set internal res here
+        canvas.width = GAME_WIDTH;
+        canvas.height = GAME_HEIGHT;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Audio Context (Synthesized sounds)
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'jump') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        } else if (type === 'coin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        } else if (type === 'crash') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    // Player (The Grinch)
+    const player = {
+        x: 50,
+        y: 200,
+        width: 24,
+        height: 32,
+        dy: 0,
+        jumpPower: -10,
+        grounded: false,
+        doubleJump: true,
+        
+        draw: function() {
+            // Draw Pixel Art Grinch (Procedural)
+            
+            // Body (Green)
+            ctx.fillStyle = '#32cd32'; 
+            ctx.fillRect(this.x + 4, this.y + 10, 16, 22);
+            
+            // Head (Green)
+            ctx.fillRect(this.x + 6, this.y, 12, 12);
+            
+            // Scarf/Collar (Red)
+            ctx.fillStyle = '#ff0044';
+            ctx.fillRect(this.x + 4, this.y + 10, 16, 4);
+
+            // Hat (Red)
+            ctx.fillStyle = '#ff0044';
+            ctx.beginPath();
+            ctx.moveTo(this.x + 4, this.y);
+            ctx.lineTo(this.x + 20, this.y);
+            ctx.lineTo(this.x + 24, this.y + 6); // Floppy part
+            ctx.lineTo(this.x + 12, this.y - 8); // Tip
+            ctx.fill();
+            
+            // Hat Pompom (White)
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(this.x + 22, this.y + 4, 4, 4);
+            
+            // Face Details (Evil Eyes)
+            ctx.fillStyle = '#ffff00'; // Yellow eyes
+            ctx.fillRect(this.x + 8, this.y + 4, 2, 2);
+            ctx.fillRect(this.x + 14, this.y + 4, 2, 2);
+            
+            // Sleigh/Bag on back (Brown)
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(this.x - 8, this.y + 14, 10, 14);
+            ctx.fillStyle = '#a0522d'; // Bag Highlight
+            ctx.fillRect(this.x - 6, this.y + 16, 4, 4);
+        },
+        
+        update: function() {
+            this.dy += gravity;
+            this.y += this.dy;
+            
+            // Ground Collision
+            if (this.y + this.height > GAME_HEIGHT - 50) {
+                this.y = GAME_HEIGHT - 50 - this.height;
+                this.dy = 0;
+                this.grounded = true;
+                this.doubleJump = true;
+            } else {
+                this.grounded = false;
+            }
+        },
+        
+        jump: function() {
+            if (this.grounded) {
+                this.dy = this.jumpPower;
+                this.grounded = false;
+                playSound('jump');
+                createParticles(this.x + 10, this.y + 30, 5, '#fff'); // Snow kick
+            } else if (this.doubleJump) {
+                this.dy = this.jumpPower * 0.8;
+                this.doubleJump = false;
+                playSound('jump');
+                createParticles(this.x + 10, this.y + 30, 5, '#0f0'); // Magic green jump
+            }
+        }
+    };
+
+    // Obstacles
+    class Obstacle {
+        constructor() {
+            this.x = GAME_WIDTH + Math.random() * 200;
+            this.y = GAME_HEIGHT - 50 - 30; // Ground level
+            this.width = 20;
+            this.height = 30;
+            this.type = Math.random() > 0.5 ? 'candle' : 'who';
+            this.markedForDeletion = false;
+            
+            if (this.type === 'candle') {
+                this.width = 24;
+                this.height = 40 + Math.random() * 40;
+                this.y = GAME_HEIGHT - 50 - this.height;
+            }
+        }
+        
+        update() {
+            this.x -= speed;
+            if (this.x < -50) this.markedForDeletion = true;
+        }
+        
+        draw() {
+            if (this.type === 'candle') {
+                // Red Candle (Bearish)
+                ctx.fillStyle = '#ff0044';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                // Wick
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(this.x + this.width/2 - 1, this.y - 10, 2, 10);
+                ctx.fillRect(this.x + this.width/2 - 1, this.y + this.height, 2, 10);
+            } else {
+                // Paper Hand Who
+                // Body
+                ctx.fillStyle = '#ffccaa'; // Skin
+                ctx.fillRect(this.x + 4, this.y + 10, 12, 10);
+                // Shirt (Blue)
+                ctx.fillStyle = '#00aaff';
+                ctx.fillRect(this.x + 2, this.y + 20, 16, 10);
+                // Tears (Animated)
+                ctx.fillStyle = '#00ffff';
+                if (Math.floor(Date.now() / 200) % 2 === 0) {
+                    ctx.fillRect(this.x + 4, this.y + 14, 2, 4);
+                    ctx.fillRect(this.x + 14, this.y + 14, 2, 4);
+                } else {
+                    ctx.fillRect(this.x + 4, this.y + 16, 2, 4);
+                    ctx.fillRect(this.x + 14, this.y + 16, 2, 4);
+                }
+            }
+        }
+    }
+
+    // Collectibles (SOL Bags)
+    class Coin {
+        constructor() {
+            this.x = GAME_WIDTH + Math.random() * 100;
+            this.y = GAME_HEIGHT - 100 - Math.random() * 100;
+            this.width = 20;
+            this.height = 20;
+            this.markedForDeletion = false;
+            this.floatOffset = Math.random() * Math.PI * 2;
+        }
+        
+        update() {
+            this.x -= speed;
+            this.y += Math.sin(Date.now() / 200 + this.floatOffset) * 0.5; // Float effect
+            if (this.x < -30) this.markedForDeletion = true;
+        }
+        
+        draw() {
+            // Circle Bag
+            ctx.fillStyle = '#9945ff'; // SOL Purple
+            ctx.beginPath();
+            ctx.arc(this.x + 10, this.y + 10, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // $ Symbol
+            ctx.fillStyle = '#14f195'; // SOL Green
+            ctx.font = '10px "Press Start 2P"';
+            ctx.fillText('$', this.x + 6, this.y + 14);
+        }
+    }
+
+    // Particles (Dollars & Snow)
+    class Particle {
+        constructor(x, y, color, isDollar = false) {
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.size = Math.random() * 3 + 1;
+            this.speedX = Math.random() * 2 - 1;
+            this.speedY = Math.random() * 2 - 1;
+            this.life = 1.0;
+            this.isDollar = isDollar;
+        }
+        
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.life -= 0.02;
+            if (this.isDollar) this.y += 1; // Fall down
+        }
+        
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            if (this.isDollar) {
+                ctx.fillStyle = '#85bb65';
+                ctx.fillText('$', this.x, this.y);
+            } else {
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+            ctx.globalAlpha = 1.0;
+        }
+    }
+
+    // Floating Text (Score Popups)
+    class FloatingText {
+        constructor(text, x, y) {
+            this.text = text;
+            this.x = x;
+            this.y = y;
+            this.life = 1.0;
+        }
+        
+        update() {
+            this.y -= 1;
+            this.life -= 0.02;
+        }
+        
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = '#fff';
+            ctx.font = '10px "Press Start 2P"';
+            ctx.fillText(this.text, this.x, this.y);
+            ctx.globalAlpha = 1.0;
+        }
+    }
+
+    function createParticles(x, y, count, color, isDollar = false) {
+        for (let i = 0; i < count; i++) {
+            particles.push(new Particle(x, y, color, isDollar));
+        }
+    }
+
+    // Input Handling
+    function handleInput() {
+        if (!isPlaying) return;
+        player.jump();
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') handleInput();
+    });
+    
+    window.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handleInput();
+    }, {passive: false});
+    
+    window.addEventListener('mousedown', () => {
+        handleInput();
+    });
+
+    // Game Functions
+    function startGame() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        
+        // Reset Variables
+        player.y = 200;
+        player.dy = 0;
+        score = 0;
+        marketPrice = 20;
+        speed = 4;
+        obstacles = [];
+        coins = [];
+        particles = [];
+        floatTexts = [];
+        isPlaying = true;
+        
+        // Start Loops
+        requestAnimationFrame(gameLoop);
+    }
+
+    function resetGame() {
+        startGame();
+    }
+
+    function gameOver() {
+        isPlaying = false;
+        playSound('crash');
+        document.getElementById('game-over-screen').classList.remove('hidden');
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('final-score').innerText = score;
+    }
+
+    // Background Layer (Parallax)
+    let bgOffset = 0;
+    
+    function drawBackground() {
+        // Dark Sky
+        ctx.fillStyle = '#1a0b2e';
+        ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+        
+        // Moon (Dev Head Placeholder - Simple Circle for pixel art)
+        ctx.fillStyle = '#eee';
+        ctx.beginPath();
+        ctx.arc(GAME_WIDTH - 100, 80, 40, 0, Math.PI * 2);
+        ctx.fill();
+        // Moon Face
+        ctx.fillStyle = '#ccc';
+        ctx.fillRect(GAME_WIDTH - 110, 70, 5, 5); // Eye
+        ctx.fillRect(GAME_WIDTH - 90, 70, 5, 5); // Eye
+        ctx.fillRect(GAME_WIDTH - 110, 95, 25, 3); // Mouth
+
+        // Stars
+        ctx.fillStyle = '#ffffff';
+        for(let i=0; i<20; i++) {
+            let sx = (i * 50 + frame * 0.2) % GAME_WIDTH;
+            let sy = (i * 37) % 200;
+            ctx.fillRect(sx, sy, 2, 2);
+        }
+
+        // Green Candle Mountain (Far Background)
+        ctx.fillStyle = '#0f3a1e';
+        ctx.beginPath();
+        ctx.moveTo(0, GAME_HEIGHT);
+        for (let i = 0; i <= GAME_WIDTH; i += 20) {
+            let h = 100 + Math.sin(i * 0.01 + frame * 0.002) * 50;
+            ctx.lineTo(i, GAME_HEIGHT - h);
+        }
+        ctx.lineTo(GAME_WIDTH, GAME_HEIGHT);
+        ctx.fill();
+    }
+
+    function drawGround() {
+        // Ground Scrolling
+        bgOffset = (bgOffset + speed) % 40;
+        
+        // Top Green Line
+        ctx.fillStyle = '#00ff00';
+        ctx.fillRect(0, GAME_HEIGHT - 50, GAME_WIDTH, 4);
+        
+        // Checkered pattern
+        ctx.fillStyle = '#003300';
+        ctx.fillRect(0, GAME_HEIGHT - 46, GAME_WIDTH, 46);
+        
+        ctx.fillStyle = '#004400';
+        for (let x = -bgOffset; x < GAME_WIDTH; x += 40) {
+            ctx.fillRect(x, GAME_HEIGHT - 46, 20, 46);
+        }
+    }
+
+    function gameLoop() {
+        if (!isPlaying) return;
+        
+        ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+        
+        // Update Logic
+        frame++;
+        speed += 0.001; // Slowly increase speed
+        marketPrice += 0.05; // Price goes up naturally
+        
+        drawBackground();
+        drawGround();
+        
+        // Spawners
+        if (frame % 100 === 0) {
+            if (Math.random() > 0.3) obstacles.push(new Obstacle());
+        }
+        if (frame % 60 === 0) {
+            if (Math.random() > 0.4) coins.push(new Coin());
+        }
+        if (frame % 20 === 0) {
+            // Ambient dollar rain
+            createParticles(Math.random() * GAME_WIDTH, 0, 1, '#fff', true);
+        }
+
+        // Objects Update & Draw
+        
+        // Coins
+        coins.forEach((coin, index) => {
+            coin.update();
+            coin.draw();
+            
+            // Collision
+            if (!coin.markedForDeletion && 
+                player.x < coin.x + coin.width &&
+                player.x + player.width > coin.x &&
+                player.y < coin.y + coin.height &&
+                player.y + player.height > coin.y) {
+                    
+                coin.markedForDeletion = true;
+                score++;
+                marketPrice += 10;
+                playSound('coin');
+                floatTexts.push(new FloatingText("+1 SOL", player.x, player.y));
+                createParticles(player.x, player.y, 8, '#9945ff');
+            }
+        });
+        
+        // Obstacles
+        obstacles.forEach((obs, index) => {
+            obs.update();
+            obs.draw();
+            
+            // Collision
+            if (player.x + 4 < obs.x + obs.width &&
+                player.x + player.width - 4 > obs.x &&
+                player.y + 4 < obs.y + obs.height &&
+                player.y + player.height - 4 > obs.y) {
+                    gameOver();
+            }
+        });
+        
+        // Particles
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        
+        // Float Text
+        floatTexts.forEach(t => {
+            t.update();
+            t.draw();
+        });
+        
+        // Cleanup
+        obstacles = obstacles.filter(o => !o.markedForDeletion);
+        coins = coins.filter(c => !c.markedForDeletion);
+        particles = particles.filter(p => p.life > 0);
+        floatTexts = floatTexts.filter(t => t.life > 0);
+        
+        // Player
+        player.update();
+        player.draw();
+        
+        // HUD Update
+        document.getElementById('score').innerText = score;
+        document.getElementById('price').innerText = Math.floor(marketPrice);
+        
+        requestAnimationFrame(gameLoop);
+    }
+
+</script>
+</body>
+</html>
