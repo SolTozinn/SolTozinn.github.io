@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jeetGrinch - Steal Christmas, Not Bags</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0f0a 0%, #1a3a1a 100%);
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .snow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #00ff00;
+            user-select: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        header { margin-bottom: 3rem; }
+        h1 {
+            font-size: 4rem;
+            background: linear-gradient(45deg, #ff0000, #00ff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .logo {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            border: 5px solid #ff0000;
+            background: #00ff00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .contract {
+            background: rgba(0,0,0,0.7);
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            word-break: break-all;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .contract:hover {
+            background: rgba(255,0,0,0.3);
+            transform: scale(1.02);
+        }
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: linear-gradient(45deg, #ff0000, #00ff00);
+            color: #000;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            margin: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,0,0,0.4);
+        }
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,255,0,0.6);
+        }
+        .tokenomics {
+            background: rgba(0,0,0,0.5);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border: 2px solid #ff0000;
+        }
+        .socials {
+            margin-top: 2rem;
+        }
+        .socials a {
+            display: inline-block;
+            margin: 0 1rem;
+            font-size: 2rem;
+            text-decoration: none;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .logo { width: 150px; height: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="snow" id="snow"></div>
+    <div class="container">
+        <header>
+            <div class="logo">👻</div>
+            <h1>jeetGrinch</h1>
+            <p style="font-size: 1.2rem; color: #00ff00;">$GRINCH - Steal Christmas, Not Bags</p>
+        </header>
+        
+        <div class="contract" onclick="copyCA()">
+            <p style="color: #ff0000; font-size: 0.9rem;">CA: Gr1nCh...JEET (Click to copy)</p>
+        </div>
+        
+        <div class="cta-section">
+            <a href="https://pump.fun/Gr1nCh...JEET" class="cta-button" target="_blank">BUY ON PUMP.FUN</a>
+            <a href="https://dexscreener.com/solana/gr1nch...jeet" class="cta-button" target="_blank">DEXSCREENER</a>
+        </div>
+        
+        <div class="tokenomics">
+            <h2 style="color: #ff0000; margin-bottom: 1rem;">HOW IT WORKS</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8;">
+                Every sell = Heart shrinks 💔<br>
+                Every hodl = Heart grows 3x 💚<br>
+                <strong>3% jeet tax</strong> on sells → Auto LP<br>
+                <strong>69% burned</strong> to 1NCHaiN<br>
+                Mt. Crumpit target: <span style="color: #00ff00;">420k SOL</span><br>
+                Then we sleigh to Raydium & CEX
+            </p>
+        </div>
+        
+        <div class="socials">
+            <a href="https://twitter.com/jeetGrinchSol" target="_blank">🐦</a>
+            <a href="https://t.me/jeetGrinchPortal" target="_blank">💬</a>
+        </div>
+        
+        <footer style="margin-top: 3rem; font-size: 0.8rem; opacity: 0.7;">
+            <p>Not affiliated with Dr. Seuss. Just here to steal your paper hands.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Snow effect
+        function createSnowflake() {
+            const snow = document.getElementById('snow');
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
+            flake.innerHTML = ['❄️', '💰', '💚'][Math.floor(Math.random()*3)];
+            flake.style.left = Math.random() * 100 + '%';
+            flake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            flake.style.opacity = Math.random();
+            flake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            snow.appendChild(flake);
+            setTimeout(() => flake.remove(), 5000);
+        }
+        setInterval(createSnowflake, 200);
+        
+        // Copy CA
+        function copyCA() {
+            navigator.clipboard.writeText('Gr1nCh...JEET');
+            alert('CA copied! Now go apes');
+        }
+    </script>
+</body>
+</html>
