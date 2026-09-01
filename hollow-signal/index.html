@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="HOLLOW SIGNAL — a one-versus-four survival hunt. Bring five relays online and walk out, or be the thing in the dark.">
+<meta name="theme-color" content="#05070c">
+<title>HOLLOW SIGNAL</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- ------------------------------------------------------------- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="timer-wrap">
+        <div id="timer">5:00</div>
+        <div class="timer-label">UNTIL DAWN</div>
+      </div>
+      <div id="relay-pips" class="relay-pips"></div>
+      <div class="hud-top-right">
+        <div id="terror" class="terror"><span></span></div>
+        <button id="pause-btn" class="ghost-btn" aria-label="Pause">II</button>
+      </div>
+    </div>
+
+    <div id="log" class="log"></div>
+
+    <div class="hud-bottom">
+      <div class="stat-block">
+        <div class="portrait" id="portrait"><span id="portrait-initial">W</span></div>
+        <div class="bars">
+          <div class="bar-row"><div class="bar health"><i id="bar-health"></i></div></div>
+          <div class="bar-row"><div class="bar stamina"><i id="bar-stamina"></i></div></div>
+          <div id="char-line" class="char-line">WICK · LAMPLIGHTER</div>
+        </div>
+        <div class="ability" id="ability">
+          <div class="ability-key">Q</div>
+          <div class="ability-name" id="ability-name">FLARELIGHT</div>
+          <div class="ability-cool" id="ability-cool"></div>
+        </div>
+      </div>
+      <div id="crew" class="crew"></div>
+    </div>
+
+    <div id="prompt" class="prompt hidden"></div>
+
+    <!-- touch controls -->
+    <div id="touch" class="touch hidden">
+      <div id="stick" class="stick"><i></i></div>
+      <div class="touch-buttons">
+        <button id="btn-ability" class="tbtn">Q</button>
+        <button id="btn-action" class="tbtn">E</button>
+        <button id="btn-main" class="tbtn big">⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ MENU -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <header class="title-block">
+        <h1>HOLLOW<span>SIGNAL</span></h1>
+        <p class="tagline">Five relays. One way out. Something already knows where you are.</p>
+      </header>
+
+      <div class="side-toggle" role="tablist">
+        <button class="side-btn active" data-side="runner" role="tab">RUN <em>Crew of four</em></button>
+        <button class="side-btn" data-side="hollow" role="tab">HUNT <em>Be the Hollow</em></button>
+      </div>
+
+      <div id="roster" class="roster"></div>
+
+      <div class="detail" id="detail"></div>
+
+      <div class="menu-footer">
+        <div class="diff-group">
+          <span class="label">THREAT</span>
+          <div class="diffs">
+            <button class="diff-btn" data-diff="rookie">ROOKIE</button>
+            <button class="diff-btn active" data-diff="standard">STANDARD</button>
+            <button class="diff-btn" data-diff="nightmare">NIGHTMARE</button>
+          </div>
+        </div>
+        <button id="play" class="play-btn">DESCEND</button>
+      </div>
+
+      <div class="profile-bar">
+        <div class="prof"><span class="label">LEVEL</span><b id="p-level">1</b></div>
+        <div class="xp-track"><i id="p-xp"></i></div>
+        <div class="prof"><span class="label">EMBER</span><b id="p-ember">0</b></div>
+        <button id="how" class="ghost-btn">HOW TO PLAY</button>
+        <button id="sound" class="ghost-btn">SOUND: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- --------------------------------------------------------- RESULTS -->
+  <div id="results" class="screen hidden">
+    <div class="results-inner">
+      <h2 id="res-title">THE CREW HELD</h2>
+      <p id="res-sub"></p>
+      <div id="res-rewards" class="rewards"></div>
+      <div id="res-board" class="board"></div>
+      <div class="res-actions">
+        <button id="again" class="play-btn">RUN IT AGAIN</button>
+        <button id="to-menu" class="ghost-btn big">CHANGE LOADOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------------------------------------------------------- PAUSED -->
+  <div id="paused" class="screen hidden">
+    <div class="results-inner narrow">
+      <h2>HELD BREATH</h2>
+      <p class="dim">The facility waits.</p>
+      <div class="res-actions">
+        <button id="resume" class="play-btn">CONTINUE</button>
+        <button id="abandon" class="ghost-btn big">ABANDON RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ HELP -->
+  <div id="help" class="screen hidden">
+    <div class="results-inner">
+      <h2>HOW TO PLAY</h2>
+      <div class="help-grid">
+        <div>
+          <h3>AS THE CREW</h3>
+          <ul>
+            <li><b>Hold E</b> at a relay to work it. Five must come online.</li>
+            <li>A ring will snap open while you work — <b>SPACE</b> inside the green wedge. Miss it and the relay sparks, loudly.</li>
+            <li><b>Hold E</b> on a downed crewmate to pick them up. They bleed out in under a minute.</li>
+            <li>All five relays live opens both <b>EXITS</b>. Stand in one for four seconds.</li>
+            <li>Outlast the clock and dawn ends the hunt anyway.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>AS THE HOLLOW</h3>
+          <ul>
+            <li><b>Click</b> or <b>SPACE</b> to swing. Three connects puts a runner down.</li>
+            <li>Walk over a downed runner to finish them, or leave them as bait.</li>
+            <li><b>Q</b> is your power. It is the only thing that catches a healthy sprinter.</li>
+            <li>Botched calibrations are audible. Follow the noise markers.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>CONTROLS</h3>
+          <ul>
+            <li><b>WASD / arrows</b> — move</li>
+            <li><b>Mouse</b> — aim and face</li>
+            <li><b>Shift</b> — sprint (crew only, costs stamina)</li>
+            <li><b>E</b> — hold to interact</li>
+            <li><b>Q</b> — ability · <b>SPACE</b> — attack / calibrate</li>
+            <li><b>ESC</b> — pause</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res-actions"><button id="help-close" class="play-btn">BACK</button></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
